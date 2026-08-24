@@ -1,0 +1,194 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Enums ──────────────────────────────────────────────────────
+
+enum LeadStatus {
+  PENDING
+  DIALING
+  VOICEMAIL
+  BUSY
+  NO_ANSWER
+  DISCONNECTED
+  HUMAN_DETECTED
+  INTERESTED
+  CALLBACK
+  DNC
+  JUNK
+}
+
+enum AgentStatus {
+  OFFLINE
+  READY
+  ON_CALL
+}
+
+enum AgentRole {
+  AGENT
+  MANAGER
+}
+
+/// Which AI/telephony mode placed or will place a call.
+enum DialerMode {
+  SCREENER  // Retell detects human → hands off to agent silently
+  AI_AGENT  // Retell has full conversation → transfers to human closer
+}
+
+enum RuleAction {
+  SKIP_7_DAYS        // voicemail: don't redial for 7 days
+  NOTIFY_MANAGER      // interested: instant alert
+  SCHEDULE_CALLBACK   // extract a time, requeue then
+  BLACKLIST           // DNC: never redial (status change, not deletion)
+  REMOVE_FROM_QUEUE    // junk: never redial (status change, not deletion)
+  NONE
+}
+
+enum CallbackStatus {
+  PENDING
+  DONE
+  MISSED
+}
+
+// ─── Models ─────────────────────────────────────────────────────
+
+model Lead {
+  id             Int             @id @default(autoincrement())
+  name           String?
+  phoneNumber    String          @unique
+  company        String?
+  notes          String?
+  status         LeadStatus      @default(PENDING)
+  nextEligibleAt DateTime?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  callLogs       CallLog[]
+  callbackQueue  CallbackQueue[]
+  retellCalls    RetellCall[]
+}
+
+model CallLog {
+  id            Int         @id @default(autoincrement())
+  lead          Lead        @relation(fields: [leadId], references: [id])
+  leadId        Int
+  agent         Agent?      @relation(fields: [agentId], references: [id])
+  agentId       Int?
+  /// Holds Retell call_id (was RC sessionId — field kept for backward compat)
+  sessionId     String?
+  /// Populated from Retell voicemail/machine detection (was RC AMD result)
+  amdResult     String?
+  callDuration  Int?
+  disposition   String?
+  callbackTime  DateTime?
+  calledAt      DateTime    @default(now())
+
+  // ── Retell fields added in migration add_retell_fields ──────
+  /// Which mode placed this call (SCREENER or AI_AGENT)
+  mode          DialerMode?
+  /// Full transcript text from Retell call_ended webhook
+  transcript    String?     @db.Text
+  /// Raw call_analysis JSON payload from Retell call_analyzed webhook
+  callAnalysis  Json?
+  /// Extension or number if AI Agent Mode transferred to a closer
+  transferredTo String?
+}
+
+model Agent {
+  id            Int             @id @default(autoincrement())
+  name          String
+  extension     String
+  rcUserId      String?         @unique
+  email         String          @unique
+  passwordHash  String
+  role          AgentRole       @default(AGENT)
+  isActive      Boolean         @default(true)
+  notifyBeep    Boolean         @default(true)
+  notifyBrowser Boolean         @default(true)
+  status        AgentStatus     @default(OFFLINE)
+  callLogs      CallLog[]
+  callbackQueue CallbackQueue[]
+}
+
+model DialerSession {
+  id          Int        @id @default(autoincrement())
+  /// Which mode was active for this session
+  mode        DialerMode @default(SCREENER)
+  startedAt   DateTime   @default(now())
+  endedAt     DateTime?
+  totalDialed Int        @default(0)
+  humansFound Int        @default(0)
+}
+
+model StatusRule {
+  id          Int         @id @default(autoincrement())
+  statusKey   LeadStatus
+  label       String
+  emoji       String?
+  keywords    String[]
+  action      RuleAction
+  isCustom    Boolean     @default(false)
+  isActive    Boolean     @default(true)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model PlatformSettings {
+  id                    Int      @id @default(1)
+  defaultCallGapSeconds Int      @default(3)
+  defaultTimeoutSeconds Int      @default(20)
+  defaultOutgoingNumber String?
+  updatedAt             DateTime @updatedAt
+}
+
+// ─── New Models ──────────────────────────────────────────────────
+
+/// Knowledge base entries used to build the Retell AI agent prompt dynamically.
+model KnowledgeBase {
+  id        Int      @id @default(autoincrement())
+  /// Category of this entry: 'pricing' | 'script' | 'objections' | 'company' | 'transfers'
+  section   String
+  title     String
+  content   String   @db.Text
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+/// Scheduled callback queue — created when classifier returns SCHEDULE_CALLBACK.
+model CallbackQueue {
+  id           Int            @id @default(autoincrement())
+  lead         Lead           @relation(fields: [leadId], references: [id])
+  leadId       Int
+  agent        Agent?         @relation(fields: [agentId], references: [id])
+  agentId      Int?
+  scheduledFor DateTime
+  status       CallbackStatus @default(PENDING)
+  notes        String?
+  createdAt    DateTime       @default(now())
+}
+
+/// Record for AI-only calls in AI_AGENT mode where no human agent is involved
+/// until a transfer is explicitly initiated by the AI.
+model RetellCall {
+  id                   Int      @id @default(autoincrement())
+  lead                 Lead     @relation(fields: [leadId], references: [id])
+  leadId               Int
+  /// Retell's call_id — matches CallLog.sessionId for cross-reference
+  retellCallId         String   @unique
+  /// Which mode placed this call
+  callMode             DialerMode
+  /// Full AI conversation transcript
+  transcript           String?  @db.Text
+  /// Groq classification result (JSON string)
+  aiClassification     String?
+  /// True if AI decided to hand off to a human closer
+  transferredToAgent   Boolean  @default(false)
+  /// True once a human agent accepted the transferred call
+  agentTookOver        Boolean  @default(false)
+  createdAt            DateTime @default(now())
+}

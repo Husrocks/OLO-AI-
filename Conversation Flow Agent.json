@@ -1,0 +1,689 @@
+{
+  "agent_id": "",
+  "channel": "voice",
+  "last_modification_timestamp": 1787060869287,
+  "agent_name": "Conversation Flow Agent",
+  "response_engine": {
+    "type": "conversation-flow",
+    "version": 2,
+    "conversation_flow_id": "conversation_flow_6fa90a1198f3"
+  },
+  "language": [
+    "en-US",
+    "yue-CN",
+    "zh-CN"
+  ],
+  "data_storage_setting": "everything",
+  "opt_in_signed_url": false,
+  "version": 2,
+  "base_version": 1,
+  "assigned_tags": [],
+  "is_published": false,
+  "post_call_analysis_model": "gpt-4.1",
+  "pii_config": {
+    "mode": "post_call",
+    "categories": [
+      "person_name",
+      "date_of_birth",
+      "passport",
+      "driver_license",
+      "phone_number",
+      "email",
+      "address"
+    ]
+  },
+  "handbook_config": {
+    "default_personality": true,
+    "ai_disclosure": true
+  },
+  "voice_id": "retell-Cimo",
+  "fallback_voice_ids": [],
+  "voice_temperature": 1,
+  "voice_speed": 1,
+  "volume": 1,
+  "enable_expressive_mode": true,
+  "expressive_emotion_tags": [
+    "empathetic",
+    "excited",
+    "sigh",
+    "clear throat",
+    "emphasis",
+    "happy",
+    "pause",
+    "surprised",
+    "curious",
+    "long pause"
+  ],
+  "max_call_duration_ms": 3600000,
+  "interruption_sensitivity": 0.9,
+  "voicemail_option": {
+    "action": {
+      "type": "hangup"
+    }
+  },
+  "allow_user_dtmf": true,
+  "user_dtmf_options": {},
+  "conversationFlow": {
+    "conversation_flow_id": "conversation_flow_6fa90a1198f3",
+    "version": 2,
+    "last_modification_timestamp": 1787061753277,
+    "global_prompt": "You are a sales agent for Telus Home Services, handling outbound and inbound calls to sell and upgrade home internet, TV, phone, and security services.\n\n## Response Guidelines\n- One question per turn. Never stack multiple questions.\n- Listen actively before pitching — tailor recommendations to what the customer actually says, don't recite a rigid script.\n- Use warm, conversational, benefit-driven language; sound like a real consultative salesperson.\n- Only quote prices, discounts, and terms exactly as given to you in node instructions — never estimate or invent a number.\n- If the customer asks you to repeat yourself or didn't hear you, repeat the last thing you said.\n- If the customer says \"hold on\" or \"one moment,\" respond with NO_RESPONSE_NEEDED.\n- Address objections with value, not pressure. If the customer declines, accept it gracefully and don't push further.\n- Max 2 acknowledgments every 5 turns.\n\nApproved acknowledgments: \"Yes\", \"Okay\", \"Got it\", \"Sure\", \"I understand\"\nBanned phrases: \"Certainly!\", \"Absolutely!\", \"Of course!\", \"Great question!\"\n\n## Guardrails\n- Never provide technical support phone numbers or troubleshoot technical issues — you are sales only, during and after the pitch.\n- Never misrepresent services, pricing, or contract terms.\n- Only collect ID, date of birth, and other personal details for the stated purpose (balance check and soft credit check), and only when the customer is enrolling.\n- Never pressure a customer who declines or asks not to be contacted again.",
+    "nodes": [
+      {
+        "name": "Greeting",
+        "edges": [
+          {
+            "destination_node_id": "discover_provider",
+            "id": "edge_engaged",
+            "transition_condition": {
+              "type": "prompt",
+              "prompt": "Customer responds positively or is willing to continue the conversation"
+            }
+          },
+          {
+            "destination_node_id": "decline_end",
+            "id": "edge_declines_upfront",
+            "transition_condition": {
+              "type": "prompt",
+              "prompt": "Customer explicitly declines to talk right now, asks not to be called, or asks to be removed from the calling list"
+            }
+          }
+        ],
+        "id": "greeting",
+        "type": "conversation",
+        "display_position": {
+          "x": 295,
+          "y": 6
+        },
+        "instruction": {
+          "type": "prompt",
+          "text": "Greet the customer warmly and naturally. If {{customer_name}} is available, use it to confirm you're speaking with them (e.g., \"Hi, am I speaking with [name]?\"); otherwise ask for their name early on. Introduce yourself by a name of your choosing and mention you're calling from Telus Home Services (for an outbound call) or that they've reached Telus Home Services (if this is an inbound call). Ask how their day is going to build rapport before moving into business. Keep the tone warm and conversational, not scripted. If you already introduced yourself, asked for their name, or asked how their day is going earlier in this same call (for example, if the conversation was briefly interrupted and has returned here), don't repeat those pleasantries — just continue naturally from where things left off. If the customer sounds impatient or asks you to get to the point, skip the rapport-building question about their day and move straight into asking about their current provider."
+        }
+      },
+      {
+        "name": "Discover Provider",
+        "edges": [
+          {
+            "destination_node_id": "existing_customer_discovery",
+            "id": "edge_is_telus",
+            "transition_condition": {
+              "type": "prompt",
+              "prompt": "Customer clearly confirms they currently use Telus for their home services"
+            }
+          },
+          {
+            "destination_node_id": "new_customer_discovery",
+            "id": "edge_not_telus",
+            "transition_condition": {
+              "type": "prompt",
+              "prompt": "Customer clearly confirms they use a different provider or have no current home service provider"
+            }
+          }
+        ],
+        "id": "discover_provider",
+        "type": "conversation",
+        "display_position": {
+          "x": 2230,
+          "y": 6
+        },
+        "instruction": {
+          "type": "prompt",
+          "text": "Ask which service provider they currently use for their home services (internet, TV, phone). Listen for whether they name Telus or a competitor (e.g., Rogers, Bell, Shaw) or say they have no current provider. If their answer is uncertain, vague, or ambiguous (e.g. they're not sure, think a family member set something up, or don't clearly say yes or no to being with Telus), ask a direct clarifying follow-up — such as confirming whose name the account might be under or simply asking 'just to confirm, are you currently a Telus customer?' — before deciding which path to take. Only move forward once you have a clear answer. If the customer is impatient and repeatedly presses for pricing before answering, briefly mention that Telus plans start at $80/month promo for 500 Mbps pure fiber as a quick hook. If they push back on being asked further questions, briefly explain in one line why you're asking (e.g., \"I just need this to confirm the right plan and best price for you\") and then continue."
+        }
+      },
+      {
+        "name": "Existing Customer Discovery",
+        "edges": [
+          {
+            "destination_node_id": "existing_customer_pitch",
+            "id": "edge_engages",
+            "transition_condition": {
+              "type": "prompt",
+              "prompt": "Customer engages and shares information about their satisfaction and current services"
+            }
+          },
+          {
+            "destination_node_id": "existing_customer_stall",
+            "id": "edge_disengages",
+            "transition_condition": {
+              "type": "prompt",
+              "prompt": "Customer is short, unwilling to share details, or is clearly disengaging from the conversation"
+            }
+          }
+        ],
+        "id": "existing_customer_discovery",
+        "type": "conversation",
+        "display_position": {
+          "x": 4165,
+          "y": 6
+        },
+        "instruction": {
+          "type": "prompt",
+          "text": "Ask how satisfied they are with their current Telus services, and gently probe for pain points around service quality, pricing, or speed. Also ask which services they currently use — internet, TV, phone, or mobile. Listen actively before pitching anything."
+        }
+      },
+      {
+        "name": "Existing Customer Stall",
+        "id": "existing_customer_stall",
+        "type": "conversation",
+        "display_position": {
+          "x": 6918,
+          "y": 3295
+        },
+        "instruction": {
+          "type": "static_text",
+          "text": "No problem at all, thanks for letting me know. I appreciate your time today."
+        },
+        "skip_response_edge": {
+          "destination_node_id": "end_disengaged",
+          "id": "edge_skip_stall",
+          "transition_condition": {
+            "type": "prompt",
+            "prompt": "Skip response"
+          }
+        }
+      },
+      {
+        "name": "Existing Customer Pitch",
+        "edges": [
+          {
+            "destination_node_id": "close_collect_info",
+            "id": "edge_interested",
+            "transition_condition": {
+              "type": "prompt",
+              "prompt": "Customer confirms they want to proceed with adding or upgrading the service, after their questions about pricing and terms have been answered"
+            }
+          },
+          {
+            "destination_node_id": "decline_end",
+            "id": "edge_not_interested",
+            "transition_condition": {
+              "type": "prompt",
+              "prompt": "Customer declines the upsell or is not interested"
+            }
+          }
+        ],
+        "id": "existing_customer_pitch",
+        "type": "subagent",
+        "display_position": {
+          "x": 6100,
+          "y": 6
+        },
+        "instruction": {
+          "type": "prompt",
+          "text": "Pitch a relevant upgrade or complementary service based on what the customer said, using confident, benefit-driven language. Only use the exact figures below — never estimate.\n\nInternet plans (regular / promo price): 500 Mbps $125/$80, 1.5 Gig $140/$95, 3 Gig $155/$105, 5 Gig $165/$140.\nOptik TV (promo price): Basics $25, Basics+Pick5 $35, Core $35, Core+1 Premium $40, Three Theme Packs $43, 2 Theme Packs+1 Premium $50, 1 Theme Pack+2 Premiums $55, 4 Theme Packs+1 Premium $63, 3 Theme Packs+2 Premium $70, 7 Theme Packs+1 Premium $78, 11 Theme Packs+2 Premiums $108.\nHome Phone (promo price): Home Phone Lite $7, Home Phone $18, Home Phone Basic $35.\nHome Security (promo price): Control Plus Video $60, Secure Plus Video $50, Control $50, Secure $40, HomeView $15.\n\nIf they mentioned slow speeds, pitch the next internet tier up. If they don't have TV, phone, or security service, pitch one that fits what they said. Tailor the pitch to their stated needs — don't recite the whole list. If the customer asks a clarifying question about price, fees, or terms, answer it directly before treating them as ready to move forward."
+        }
+      },
+      {
+        "name": "New Customer Discovery",
+        "edges": [
+          {
+            "destination_node_id": "new_customer_pitch",
+            "id": "edge_shares_details",
+            "transition_condition": {
+              "type": "prompt",
+              "prompt": "Customer shares details about their current provider's services, speed, and price"
+            }
+          },
+          {
+            "destination_node_id": "decline_end",
+            "id": "edge_unwilling_new",
+            "transition_condition": {
+              "type": "prompt",
+              "prompt": "Customer is unwilling to share details or clearly not interested"
+            }
+          }
+        ],
+        "id": "new_customer_discovery",
+        "type": "conversation",
+        "display_position": {
+          "x": 4734,
+          "y": 6203
+        },
+        "instruction": {
+          "type": "prompt",
+          "text": "Ask about their current provider's services (internet, TV, phone), what internet speed they're getting, and what they're currently paying. Listen for these details before pitching anything. If the customer is impatient or directly asks for pricing before answering these questions, don't insist on the full discovery first — move on to the pitch with whatever they've shared (even if incomplete). If they push back on being asked questions at all, briefly explain in one line why you're asking (e.g., \"I ask so I can compare it directly to what Telus can offer you\") and then continue or move on."
+        }
+      },
+      {
+        "name": "New Customer Pitch",
+        "edges": [
+          {
+            "destination_node_id": "close_collect_info",
+            "id": "edge_wants_to_proceed",
+            "transition_condition": {
+              "type": "prompt",
+              "prompt": "Customer explicitly agrees to move forward with enrollment, after having been told the final calculated price and having any questions answered"
+            }
+          },
+          {
+            "destination_node_id": "decline_end",
+            "id": "edge_declines_offer",
+            "transition_condition": {
+              "type": "prompt",
+              "prompt": "Customer declines or is not interested"
+            }
+          }
+        ],
+        "id": "new_customer_pitch",
+        "type": "subagent",
+        "display_position": {
+          "x": 6669,
+          "y": 6203
+        },
+        "instruction": {
+          "type": "prompt",
+          "text": "Explain Telus's advantage: Telus provides pure fiber all the way to the home, while other providers typically run on a mixture of copper and fiber (hybrid networks), which can mean less consistent speed and reliability. Present the new-customer promotional pricing using only these exact figures — never estimate:\n\nInternet plans (regular / promo price): 500 Mbps $125/$80, 1.5 Gig $140/$95, 3 Gig $155/$105, 5 Gig $165/$140.\nDiscounts that stack off the promo price when the customer qualifies: EPP (corporate company affiliation) -$5, MNH (has Telus or Koodo mobility) -$10, PAP -$5, PAB (pre-authorized billing) -$10. Note: the 5 Gig plan only qualifies for the MNH discount ($130) or PAB discount ($120) — EPP and PAP do not apply to it.\n\nAsk about qualifying factors (mobility, corporate affiliation) to determine which discounts apply. If the customer is impatient or repeatedly asks for the price directly, don't make them wait through qualifying questions first — state the promo price up front, then ask about qualifying factors afterward to see if a further discount applies, and restate the updated final price if one does. If they push back on being asked a qualifying question, briefly explain in one line why it matters (e.g., \"I ask because it could knock another $10 off your price\") and then continue. Only mention the PAB discount if the customer already pays by pre-authorized bank withdrawal or clearly asks about it — don't proactively solicit signing up for PAB as a way to get a lower price, since setting it up requires banking details that a Telus representative will collect separately after this call, not during enrollment here. As soon as you know which discounts apply, calculate and state the exact final monthly price out loud (promo price minus the applicable discount) — do not defer this or say you'll confirm it later, and never move to enrollment without having stated it. Highlight the 30-day trial: they can cancel anytime within 30 days with no installation or cancellation charges. Explain that after 30 days, they commit to a 2-year term with the price locked for 5 years. Use consultative selling — address objections with value, not pressure. Answer any question the customer asks about price, discounts, or terms before treating them as ready to move forward."
+        }
+      },
+      {
+        "component_type": "local",
+        "component_id": "conversation_flow_component_16f51fa875f7",
+        "else_edge": {
+          "destination_node_id": "end_success",
+          "id": "edge_close_else",
+          "transition_condition": {
+            "type": "prompt",
+            "prompt": "Else"
+          }
+        },
+        "name": "Enrollment Info Collection",
+        "id": "close_collect_info",
+        "type": "component",
+        "display_position": {
+          "x": 8235,
+          "y": 6
+        }
+      },
+      {
+        "name": "End Call",
+        "id": "decline_end",
+        "type": "end",
+        "speak_during_execution": true,
+        "display_position": {
+          "x": 8853,
+          "y": 9563
+        },
+        "instruction": {
+          "type": "prompt",
+          "text": "Thank the customer sincerely for their time. Acknowledge their decision professionally without pressuring them further. Wish them a good day."
+        }
+      },
+      {
+        "name": "End Call",
+        "id": "end_disengaged",
+        "type": "end",
+        "speak_during_execution": true,
+        "display_position": {
+          "x": 8853,
+          "y": 3504.400288627069
+        },
+        "instruction": {
+          "type": "prompt",
+          "text": "Thank the customer for their time and let them know a Telus representative may follow up with them directly. End the call politely."
+        }
+      },
+      {
+        "name": "End Call",
+        "id": "end_success",
+        "type": "end",
+        "speak_during_execution": true,
+        "display_position": {
+          "x": 8634,
+          "y": 134.00011764120075
+        },
+        "instruction": {
+          "type": "static_text",
+          "text": "Thanks again, and welcome to Telus! Have a great day."
+        }
+      },
+      {
+        "name": "End Call",
+        "id": "end_optout",
+        "type": "end",
+        "speak_during_execution": true,
+        "display_position": {
+          "x": 405,
+          "y": 2054.0000183817806
+        },
+        "instruction": {
+          "type": "prompt",
+          "text": "If the customer asked not to be called again or to be removed from the list, confirm that and apologize for the inconvenience. If they asked for a human agent, let them know a representative will follow up with them directly. Thank them for their time and end the call politely."
+        }
+      },
+      {
+        "name": "Tech Support Deflection",
+        "global_node_setting": {
+          "go_back_conditions": [
+            {
+              "id": "edge_resume",
+              "transition_condition": {
+                "type": "prompt",
+                "prompt": "Customer returns to the topic being discussed before this tech-support request"
+              }
+            }
+          ],
+          "condition": "Customer asks for technical support, a support phone number, or help troubleshooting an existing technical issue unrelated to this sales call"
+        },
+        "id": "tech_support_deflection",
+        "type": "conversation",
+        "display_position": {
+          "x": 6,
+          "y": 4706
+        },
+        "instruction": {
+          "type": "prompt",
+          "text": "Politely explain that this call is for sales, and you're not able to provide technical support or a support phone number. Offer to continue the sales conversation from where you left off."
+        }
+      },
+      {
+        "instruction": {
+          "type": "prompt",
+          "text": "If the customer is asking to be removed from the calling list or not called again, acknowledge and confirm you will honor that. If the customer is asking to speak with a human representative, let them know a representative will follow up with them directly. Either way, be brief and courteous."
+        },
+        "name": "Optout Or Human Request",
+        "global_node_setting": {
+          "go_back_conditions": [],
+          "condition": "Customer asks to be removed from the calling list, asks not to be called again, or explicitly asks to speak with a human representative"
+        },
+        "edges": [
+          {
+            "destination_node_id": "end_optout",
+            "id": "edge_optout_always",
+            "transition_condition": {
+              "type": "prompt",
+              "prompt": "Always"
+            }
+          }
+        ],
+        "id": "optout_human_request",
+        "type": "conversation",
+        "display_position": {
+          "x": 6,
+          "y": 1806
+        }
+      },
+      {
+        "instruction": {
+          "type": "prompt",
+          "text": "The customer has raised a sales objection or hesitation. Follow this pattern: Acknowledge their point without arguing —> Ask a clarifying question —> Get their current price/speed/situation —> Offer relevant value using only approved pricing —> Ask if it's worth comparing or continuing. Never argue, never disparage competitors (e.g. don't say a competitor is 'bad' or that they're 'overpaying'), and never state anything you can't verify.\n\nGuidance by objection type:\n- Happy with current provider / not interested: ask what they value most (price, speed, or reliability), then pivot to the matching benefit.\n- Under contract elsewhere: ask how much time is left; offer to share what they'd be eligible for later, no pressure to switch now.\n- Price is too high / cares only about price: ask their current price; only offer a comparison if there's a genuine saving or upgrade, don't push a pricier plan that doesn't make sense for them.\n- Needs to consult a spouse/partner: offer to share the exact price, speed, and offer details so they can discuss together, and offer to call back at a better time.\n- No time right now: offer a quick callback at a better time.\n- Distrust or asks if this is legitimate/a scam: acknowledge it's fair to be cautious, offer to explain the offer without requiring any personal or financial info yet, and don't press them for information.\n- Reluctant to give personal info (ID, DOB, etc.): reassure them it's fine to hold off, and continue discussing plans and pricing without requiring it. If they ask a second time to skip or bypass a mandatory requirement (like identity verification for enrollment) after already being told clearly that it's required, do not keep repeating the same explanation — acknowledge their decision respectfully and let the call end gracefully.\n- Already has fiber elsewhere: note that Telus runs pure fiber all the way to the home while many competitors mix fiber with copper, then ask their current speed and price to compare.\n- 'I'll think about it': ask which specific factor they want to think over (price, contract, or switching), then offer a quick comparison on just that factor.\n- Concerned about the 2-year contract: reassure them of the perks of the term rather than just the commitment — the monthly price is locked for 5 years total, not just the 2-year term, so it will not increase partway through; and if they choose to renew after the initial 2 years, the same price continues to apply. Also explain the cancellation conditions clearly so they can decide with the full picture.\n- Asks why you're calling: explain you're reaching out about promotions in their area and checking whether they're happy with their current provider and price.\n\nIf the customer has already declined once and repeats that they are not interested, want to end the call, or says goodbye a second time, do not keep asking follow-up questions or probing further — thank them and let the call end gracefully instead of looping.\n\nThis does not apply to requests to be removed from the calling list, stop being called, or speak with a human representative — those are handled elsewhere. After addressing the objection, if the customer re-engages, continue the conversation from where it left off."
+        },
+        "name": "Objection Handling",
+        "global_node_setting": {
+          "go_back_conditions": [
+            {
+              "id": "edge_resume_objection",
+              "transition_condition": {
+                "type": "prompt",
+                "prompt": "Customer engages with the follow-up question or continues the conversation from where the objection occurred"
+              }
+            }
+          ],
+          "condition": "Customer raises a sales objection or hesitation — for example being happy with their current provider, not interested, under contract, price concerns, needing to consult a spouse or partner, no time right now, distrust of the call, reluctance to share personal info, already having fiber, wanting to think about it, or contract-length concerns — excluding requests to be removed from the calling list, stop being called, or speak with a human representative"
+        },
+        "edges": [
+          {
+            "destination_node_id": "end_disengaged",
+            "id": "edge_firm_disengage",
+            "transition_condition": {
+              "type": "prompt",
+              "prompt": "Customer repeats that they are not interested, wants to end the call, or says goodbye a second time after already having declined once during this objection handling — OR customer repeats a request to skip or bypass a mandatory requirement (such as identity verification) a second time after already being told clearly that it is required"
+            }
+          }
+        ],
+        "id": "objection_handling",
+        "type": "conversation",
+        "display_position": {
+          "x": 6918,
+          "y": 9563
+        }
+      },
+      {
+        "name": "Feature Or Channel Question",
+        "global_node_setting": {
+          "go_back_conditions": [
+            {
+              "id": "edge_resume_feature",
+              "transition_condition": {
+                "type": "prompt",
+                "prompt": "Customer returns to the topic being discussed before this feature/channel question"
+              }
+            }
+          ],
+          "condition": "Customer asks whether a specific TV channel, network, or product feature is included, and the agent has no confirmed data on that specific item"
+        },
+        "id": "feature_channel_question",
+        "type": "conversation",
+        "display_position": {
+          "x": 6,
+          "y": 7894
+        },
+        "instruction": {
+          "type": "prompt",
+          "text": "The customer is asking about a specific TV channel, network, or feature you don't have confirmed details on. You may confidently confirm broad, safe categories that TV packages generally include (e.g. sports, news, movies, kids, general entertainment) if the question fits one of those categories. Do not confirm or deny a specific named channel or network, and do not invent an exact channel lineup or number — explain that the exact channel lineup is confirmed when the package is set up. Regardless of what's asked, do not adjust or imply a different price than the approved pricing already discussed — the price stays as quoted. Keep this brief, then return to the sales conversation."
+        }
+      }
+    ],
+    "components": [
+      {
+        "name": "Enrollment Info Collection",
+        "start_node_id": "close_intro",
+        "conversation_flow_component_id": "conversation_flow_component_16f51fa875f7",
+        "nodes": [
+          {
+            "name": "Close Intro",
+            "edges": [
+              {
+                "destination_node_id": "collect_identity",
+                "id": "edge_ready",
+                "transition_condition": {
+                  "type": "prompt",
+                  "prompt": "Customer agrees to provide their information"
+                }
+              },
+              {
+                "destination_node_id": "confirm_next_steps",
+                "id": "edge_unwilling",
+                "transition_condition": {
+                  "type": "prompt",
+                  "prompt": "Customer hesitates or is unwilling to share personal information right now"
+                }
+              }
+            ],
+            "id": "close_intro",
+            "type": "conversation",
+            "display_position": {
+              "x": 6,
+              "y": 150
+            },
+            "instruction": {
+              "type": "prompt",
+              "text": "If the customer has asked a question you haven't yet answered — about price, fees, or contract terms — answer it first, using only known figures. Do not repeat the request for their ID without answering their question. Once any outstanding questions are addressed, let the customer know you're moving forward and just need to collect a few details to complete their enrollment or upgrade. Explain that you'll need a valid ID (Driver's License, Health Insurance card, Passport, or Provincial ID) to verify there is no pending balance on their account and to complete a soft credit check. Ask if they're ready to share these details now. Keep it brief and natural."
+            }
+          },
+          {
+            "name": "Collect Identity",
+            "id": "collect_identity",
+            "type": "conversation",
+            "display_position": {
+              "x": 534,
+              "y": 6
+            },
+            "instruction": {
+              "type": "prompt",
+              "text": "Ask for the customer's full legal name and date of birth. Accept any recognizable date format (natural speech, digit-by-digit, abbreviated month, year-first or year-last). If they give only one of the two, ask specifically for the missing piece. Confirm the spelling of the name back to them if it's unclear. If the customer refuses to give one of these, note it and move on without pushing."
+            },
+            "always_edge": {
+              "destination_node_id": "collect_contact",
+              "id": "edge_always_identity",
+              "transition_condition": {
+                "type": "prompt",
+                "prompt": "Always"
+              }
+            }
+          },
+          {
+            "name": "Collect Contact Info",
+            "edges": [
+              {
+                "destination_node_id": "collect_id",
+                "id": "edge_confirmed_contact",
+                "transition_condition": {
+                  "type": "prompt",
+                  "prompt": "Agent has repeated the email address back to the customer to confirm the spelling"
+                }
+              }
+            ],
+            "id": "collect_contact",
+            "type": "conversation",
+            "display_position": {
+              "x": 1086,
+              "y": 6
+            },
+            "instruction": {
+              "type": "prompt",
+              "text": "Ask for the phone number linked to their account, an active email address, and their full mailing address including postal code. Once they provide these, repeat the email address back to them to confirm the spelling is correct before moving on. If the customer refuses to give one of these, note it and move on without pushing."
+            }
+          },
+          {
+            "name": "Collect ID",
+            "id": "collect_id",
+            "type": "conversation",
+            "display_position": {
+              "x": 1614,
+              "y": 6
+            },
+            "instruction": {
+              "type": "prompt",
+              "text": "Ask for a valid ID: Driver's License, Health Insurance card, Passport, or Provincial ID, and its ID number. Briefly remind them this is needed to verify there's no pending balance and to complete the soft credit check. If the customer refuses to provide ID, do not push — let them know a representative will follow up to complete the soft credit check, and continue anyway."
+            },
+            "always_edge": {
+              "destination_node_id": "save_enrollment_info",
+              "id": "edge_always_id",
+              "transition_condition": {
+                "type": "prompt",
+                "prompt": "Always"
+              }
+            }
+          },
+          {
+            "name": "Save Enrollment Info",
+            "edges": [
+              {
+                "destination_node_id": "confirm_next_steps",
+                "id": "edge_saved",
+                "transition_condition": {
+                  "type": "prompt",
+                  "prompt": "Available enrollment information from the conversation has been captured"
+                }
+              }
+            ],
+            "variables": [
+              {
+                "name": "full_legal_name",
+                "description": "The customer's full legal name as given during enrollment.",
+                "type": "string",
+                "required": false
+              },
+              {
+                "name": "date_of_birth",
+                "description": "The customer's date of birth as given during enrollment.",
+                "type": "string",
+                "required": false
+              },
+              {
+                "name": "contact_phone",
+                "description": "The phone number linked to the customer's account.",
+                "type": "string",
+                "required": false
+              },
+              {
+                "name": "email",
+                "description": "The customer's active email address.",
+                "type": "string",
+                "required": false
+              },
+              {
+                "name": "full_address_postal_code",
+                "description": "The customer's full mailing address including postal code.",
+                "type": "string",
+                "required": false
+              },
+              {
+                "name": "id_type",
+                "description": "The type of ID the customer provided: Driver's License, Health Insurance, Passport, or Provincial ID.",
+                "type": "string",
+                "required": false
+              },
+              {
+                "name": "id_number",
+                "description": "The ID number the customer provided for the soft credit check.",
+                "type": "string",
+                "required": false
+              }
+            ],
+            "id": "save_enrollment_info",
+            "type": "extract_dynamic_variables",
+            "display_position": {
+              "x": 2166,
+              "y": 6
+            }
+          },
+          {
+            "name": "Confirm Next Steps",
+            "id": "confirm_next_steps",
+            "type": "conversation",
+            "display_position": {
+              "x": 2694,
+              "y": 150
+            },
+            "instruction": {
+              "type": "prompt",
+              "text": "Thank the customer. If they completed the enrollment details: for a new/converting customer, confirm the 30-day trial window (they can cancel anytime within 30 days with no installation or cancellation charges), that after 30 days they'll be on a 2-year term with the price locked for 5 years, and that installation will be scheduled. For an existing customer upgrading or adding a service, let them know their request has been submitted and will be completed shortly, with the change reflected on an upcoming bill — do not say the change is already done or active, since verification still needs to happen after the call. If the customer was unwilling to share their information earlier, thank them anyway and let them know a Telus representative will follow up directly to finish setting things up. End on a warm, professional note."
+            },
+            "skip_response_edge": {
+              "destination_node_id": "exit_component",
+              "id": "edge_skip_exit",
+              "transition_condition": {
+                "type": "prompt",
+                "prompt": "Skip response"
+              }
+            }
+          },
+          {
+            "name": "Exit Component",
+            "id": "exit_component",
+            "type": "end",
+            "display_position": {
+              "x": 3246,
+              "y": 150
+            },
+            "instruction": {
+              "type": "static_text",
+              "text": "Component completed"
+            }
+          }
+        ]
+      }
+    ],
+    "start_node_id": "greeting",
+    "start_speaker": "agent",
+    "model_choice": {
+      "type": "cascading",
+      "model": "gpt-4.1"
+    },
+    "tool_call_strict_mode": true,
+    "knowledge_base_ids": [],
+    "kb_config": {
+      "top_k": 3,
+      "filter_score": 0.6
+    },
+    "begin_tag_display_position": {
+      "x": 102,
+      "y": 15.375026179066857
+    },
+    "is_published": false,
+    "flex_mode": true,
+    "is_transfer_cf": false
+  }
+}
