@@ -73,7 +73,7 @@ Rules engine automatically routes leads post-call based on Groq's classification
 - **Database:** PostgreSQL with Prisma ORM.
 - **Queue / Background Jobs:** Redis + BullMQ (Handles concurrent dialing and webhook processing).
 - **Real-Time Communications:** Socket.io.
-- **AI / Voice Integration:** Retell AI SDK (Telephony & Voice AI), Groq SDK (Post-call analysis and classification).
+- **AI & Telephony:** Retell AI SDK (Voice AI), Groq SDK (Post-call analysis), RingCentral SDK (Telephony / Agent Bridging).
 
 ---
 
@@ -83,7 +83,7 @@ Rules engine automatically routes leads post-call based on Groq's classification
 - Node.js (v20+)
 - PostgreSQL Database
 - Redis Server (for BullMQ)
-- API Keys for Retell AI and Groq
+- API Keys for Retell AI, Groq, and RingCentral
 
 ### 1. Environment Variables
 Create a `.env` in the `backend/` directory:
@@ -92,6 +92,8 @@ DATABASE_URL="postgresql://user:password@localhost:5432/olo"
 REDIS_URL="redis://localhost:6379"
 RETELL_API_KEY="your_retell_key"
 GROQ_API_KEY="your_groq_key"
+RC_CLIENT_ID="your_rc_client_id"
+RC_CLIENT_SECRET="your_rc_client_secret"
 JWT_SECRET="your_secret_key"
 ```
 
