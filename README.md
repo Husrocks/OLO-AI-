@@ -23,7 +23,7 @@ sequenceDiagram
         alt is Human
             System->>Agent: WebSocket: 🔴 LIVE HUMAN Alert (Name, Info)
             Agent->>RC: Picks up softphone
-            Agent<->Client: Live Conversation
+            Agent->>Client: Live Conversation
             Agent->>System: Logs Disposition (e.g. Interested)
         else is Voicemail / Busy / No Answer
             System->>RC: DELETE Session (Immediate Hangup)
