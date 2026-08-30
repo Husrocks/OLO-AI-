@@ -1,93 +1,114 @@
-# AI Call Screener — On-Premises Edition
+# OLO AI — Intelligent Call Screener & AI Voice Agent
 
-AI Call Screener is an **on-premises intelligent auto-dialer** built specifically to integrate seamlessly with RingCentral. It sits as a screening layer that filters out voicemails, busy signals, and disconnected numbers automatically, ensuring sales agents only speak to real humans.
+OLO AI is a modern outbound calling platform built to eliminate wasted agent time and maximize sales efficiency. Evolving from a basic on-premises screener, OLO AI is now a full-featured telephony engine powered by **Retell AI** and **Groq**. 
 
-By removing the manual dialing and screening process, agents stay energized, saving an estimated 16 hours of wasted time daily per 10 agents.
+It operates in two distinct modes:
+1. **Screener Mode:** The AI acts as a silent filter. It calls leads, navigates voicemails/busy signals, and the exact second a real human answers, it instantly bridges the call to a live agent.
+2. **AI Agent Mode:** The AI acts as a fully autonomous sales representative. Armed with a dynamic Knowledge Base, it holds complete conversations, handles objections, and transfers only the highly qualified "hot" leads to human closers.
 
-## 🔄 System Flow Diagram
+---
+
+## 🔄 System Flow & Architecture
 
 ```mermaid
 sequenceDiagram
     participant Manager
-    participant System as Call Screener (Backend)
-    participant RC as RingCentral API
-    participant Agent as Agent Browser
+    participant System as OLO AI Backend
+    participant Retell as Retell AI API
+    participant Groq as Groq (LLM)
+    participant Agent as Live Agent (WebSocket)
     participant Client as Lead / Customer
 
-    Manager->>System: Uploads Excel Leads & Starts Dialing
-    loop For each lead in queue
-        System->>RC: POST /ring-out (Initiate Call)
-        RC-->>Client: Dials Number
-        Client-->>RC: Answers Call
-        RC-->>System: AMD Event via Long Polling
-        alt is Human
-            System->>Agent: WebSocket: 🔴 LIVE HUMAN Alert (Name, Info)
-            Agent->>RC: Picks up softphone
+    Manager->>System: Upload Leads & Start Campaign
+    loop For each pending lead
+        System->>Retell: Initiate Call (Screener or AI Agent Mode)
+        Retell-->>Client: Dials Number
+        Client-->>Retell: Answers Call
+        
+        alt Mode: Screener
+            Retell->>System: Webhook (Human Detected)
+            System->>Agent: WebSocket: 🔴 LIVE HUMAN Alert
+            Agent->>Retell: Bridges to call
             Agent->>Client: Live Conversation
-            Agent->>System: Logs Disposition (e.g. Interested)
-        else is Voicemail / Busy / No Answer
-            System->>RC: DELETE Session (Immediate Hangup)
-            System->>System: Update status, wait 2s, dial next
+        else Mode: AI Agent
+            Retell->>Client: Full AI Conversation
+            alt AI determines lead is Hot
+                Retell->>Agent: Transfer Call to Human Closer
+            end
         end
+        
+        Retell->>System: Call Ended Webhook (Transcript & Audio)
+        System->>Groq: Classify Transcript & Extract Insights
+        Groq-->>System: JSON Disposition (Interested, Callback, DNC)
+        System->>System: Apply Status Rules (e.g., Schedule Callback)
     end
 ```
 
-## ✨ Core Functionalities
+---
 
-1. **Excel Lead Queue Import**
-   Managers can seamlessly upload `.xlsx` or `.csv` files. The system automatically parses phone numbers, names, companies, and notes, populating the dialing queue instantly.
-2. **RingCentral Auto-Dialer Loop**
-   Automatically dials numbers sequentially from the queue using RingCentral's RingOut API. It enforces rate limit compliance (2-3 second gaps) and works completely in the background without agent intervention.
-3. **Answering Machine Detection (AMD)**
-   Leverages RingCentral's built-in AMD to classify the answered call (Human, Voicemail, Busy, No Answer). It includes a planned fallback layer using **OpenAI Whisper + GPT-4** to override ambiguous AMD results.
-4. **Real-Time Agent Alert**
-   The instant a human voice is detected, a live alert is pushed to the agent's browser via WebSockets. It displays the caller's name, number, company, and waiting duration before the agent even says "Hello".
-5. **Auto Hangup and Next Number**
-   If a non-human entity (voicemail, busy tone) answers, the system terminates the call within 1 second and immediately loads the next number. The agent sees and hears nothing.
-6. **One-Click Post-Call Disposition**
-   After a human conversation concludes, agents are presented with quick disposition options (✅ Interested, 📅 Callback, ❌ Not Interested, 👻 No Engagement). One click logs the outcome and returns the agent to screening mode.
-7. **Manager Live Dashboard**
-   A real-time control center for managers showing live operations: total dialed, humans found, queue remaining, and a per-agent breakdown of current statuses.
+## ✨ Core Capabilities
 
-## 🛠 Technical Architecture & Stack
+### 1. Dual-Mode Dialing Engine
+- **Screener Mode:** Agents never hear a voicemail again. The system auto-dials through lead lists and only connects the agent when a human says "Hello."
+- **AI Agent Mode:** Full voice conversations powered by Retell AI. The AI handles the entire pitch and objection handling based on your dynamic Knowledge Base.
 
-The application is designed for **fully on-premises** deployment inside local call center networks, meaning no external webhooks or cloud hosting is strictly required.
+### 2. Groq-Powered Call Classification
+After every call (whether AI-handled or agent-handled), the full transcript is sent to Groq's lightning-fast LLMs. The system automatically classifies the call outcome (Interested, Not Interested, DNC) and can even extract specific dates and times to automatically schedule callbacks.
 
-- **Frontend:** React + TailwindCSS
-- **Backend:** Python FastAPI
-- **Database:** PostgreSQL or SQLite (for local deployments)
-- **Real-Time Communications:** WebSockets
-- **Telephony & AMD:** RingCentral API (Using Long Polling for on-premise event reception)
-- **Fallback AI:** OpenAI Whisper + GPT-4o
+### 3. Dynamic Knowledge Base
+Managers can upload scripts, pricing, company info, and objection-handling techniques into the Knowledge Base. This data is dynamically injected into the Retell AI prompt, ensuring the bot always has the latest product information.
+
+### 4. Real-Time Agent Alerts
+Live WebSockets (Socket.io) connect the backend to the agent's browser. When a human is detected or a transfer is initiated, the agent's screen flashes red with a **LIVE HUMAN** alert containing all relevant lead notes and details.
+
+### 5. Automated Status Rules
+Rules engine automatically routes leads post-call based on Groq's classification. (e.g., If `DNC`, add to blacklist; if `Voicemail`, skip for 7 days; if `Callback`, add to the scheduled Callback Queue).
+
+---
+
+## 🛠 Tech Stack
+
+- **Frontend:** React 19, Vite, TailwindCSS, Zustand, Recharts.
+- **Backend:** Node.js, Fastify, TypeScript.
+- **Database:** PostgreSQL with Prisma ORM.
+- **Queue / Background Jobs:** Redis + BullMQ (Handles concurrent dialing and webhook processing).
+- **Real-Time Communications:** Socket.io.
+- **AI / Voice Integration:** Retell AI SDK (Telephony & Voice AI), Groq SDK (Post-call analysis and classification).
+
+---
 
 ## 🚀 Quick Setup Guide
 
-### 1. Environment Variables
-Create `.env` files in both backend and frontend based on your deployment. A sample backend `.env`:
-```env
-# RingCentral
-RC_CLIENT_ID=your_client_id
-RC_CLIENT_SECRET=your_client_secret
-RC_USERNAME=call_center_rc_username
-RC_PASSWORD=call_center_rc_password
-RC_SERVER=https://platform.ringcentral.com
+### Prerequisites
+- Node.js (v20+)
+- PostgreSQL Database
+- Redis Server (for BullMQ)
+- API Keys for Retell AI and Groq
 
-# Database & App
-DATABASE_URL=postgresql://localhost/callscreener
+### 1. Environment Variables
+Create a `.env` in the `backend/` directory:
+```env
+DATABASE_URL="postgresql://user:password@localhost:5432/olo"
+REDIS_URL="redis://localhost:6379"
+RETELL_API_KEY="your_retell_key"
+GROQ_API_KEY="your_groq_key"
+JWT_SECRET="your_secret_key"
 ```
 
-### 2. Run Backend
+### 2. Setup Backend
 ```bash
 cd backend
-pip install -r requirements.txt
-uvicorn main:app --reload --host 0.0.0.0 --port 8000
+npm install
+npm run prisma:generate
+npm run prisma:migrate
+npm run dev
 ```
 
-### 3. Run Frontend
+### 3. Setup Frontend
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
 
-The system will now be accessible locally for managers to upload leads and agents to log in and start receiving live human connections.
+Visit `http://localhost:5173` to access the Manager Dashboard and Agent Interface.
