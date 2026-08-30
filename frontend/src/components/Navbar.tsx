@@ -15,7 +15,7 @@ interface NavbarProps {
   currentRole?: string
 }
 
-export function Navbar({ currentRole = 'MANAGER' }: NavbarProps) {
+export function Navbar(_props: NavbarProps = {}) {
   const { status, mode } = useDialerStore()
   const { todayCallbacks } = useCallbackStore()
 

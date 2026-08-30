@@ -18,7 +18,7 @@ import { useSocket } from '@/hooks/useSocket'
 import { useDialerStore } from '@/store/dialerStore'
 import { useCallbackStore } from '@/store/callbackStore'
 import { useAIMonitorStore } from '@/store/aiMonitorStore'
-import { Sliders, Sparkles, Activity } from 'lucide-react'
+import { Sliders } from 'lucide-react'
 import type { HotLeadPayload, StatusUpdatedPayload, CallbackDuePayload } from '@/types'
 
 export function Dashboard() {

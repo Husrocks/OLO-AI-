@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { Radio, Phone, Activity } from 'lucide-react'
+import { Phone, Activity } from 'lucide-react'
 import { useDialerStore } from '@/store/dialerStore'
 
 interface Props {

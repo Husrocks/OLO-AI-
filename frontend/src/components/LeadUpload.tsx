@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react'
-import { UploadCloud, FileSpreadsheet, Check, Loader2, AlertCircle } from 'lucide-react'
+import { UploadCloud, FileSpreadsheet, Check, Loader2 } from 'lucide-react'
 import api from '@/lib/api'
 import { useToastStore } from '@/store/toastStore'
 import type { LeadImportPreview } from '@/types'

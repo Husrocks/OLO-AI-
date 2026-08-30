@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { X, Sparkles, Volume2, ShieldCheck, ArrowRight } from 'lucide-react'
+import { X, Sparkles, ArrowRight } from 'lucide-react'
 
 interface WaterDropletLoaderProps {
   isOpen: boolean

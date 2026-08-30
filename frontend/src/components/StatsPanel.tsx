@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { PhoneCall, UserCheck, Radio, Layers, ArrowUpRight, ShieldCheck } from 'lucide-react'
+import { PhoneCall, UserCheck, Radio, Layers, ArrowUpRight } from 'lucide-react'
 import { useDialerStore } from '@/store/dialerStore'
 
 interface StatCardProps {

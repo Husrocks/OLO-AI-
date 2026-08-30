@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { History, Search, FileText, ChevronLeft, ChevronRight, X, Clock, Shield, Bot } from 'lucide-react'
+import { History, FileText, ChevronLeft, ChevronRight, X, Shield, Bot } from 'lucide-react'
 import { Navbar } from '@/components/Navbar'
 import { ToastContainer } from '@/components/ToastContainer'
 import api from '@/lib/api'

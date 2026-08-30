@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AgentScreen } from '@/pages/AgentScreen'
 import { Dashboard } from '@/pages/Dashboard'
 import { Setup } from '@/pages/Setup'
@@ -17,7 +17,7 @@ import { CallbacksPage } from '@/pages/CallbacksPage'
 
 function ProtectedRoute({ children }: { children: React.ReactNode, requireManager?: boolean }) {
   // const { token, user } = useAuthStore()
-  const _location = useLocation()
+  // const location = useLocation()
 
   // if (!token || !user) {
   //   return <Navigate to="/login" state={{ from: location }} replace />

@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Calendar, Clock, AlertCircle, Check, PhoneOff, Phone } from 'lucide-react'
+import { Calendar, Clock, AlertCircle, Check, PhoneOff } from 'lucide-react'
 import { Navbar } from '@/components/Navbar'
 import { ToastContainer } from '@/components/ToastContainer'
 import { useCallbackStore } from '@/store/callbackStore'

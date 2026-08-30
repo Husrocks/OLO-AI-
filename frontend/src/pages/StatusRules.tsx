@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Sliders, Plus, Edit2, Trash2, X, Check, Tag } from 'lucide-react'
+import { Sliders, Plus, Edit2, X, Check, Tag } from 'lucide-react'
 import { Navbar } from '@/components/Navbar'
 import { ToastContainer } from '@/components/ToastContainer'
 import api from '@/lib/api'

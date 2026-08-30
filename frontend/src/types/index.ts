@@ -56,11 +56,12 @@ export interface LiveHumanPayload {
   phoneNumber: string
   company: string | null
   notes: string | null
-  sessionId: string
+  sessionId?: string
   /// Set in AI Agent Mode — short call summary from Retell analysis
   callSummary?: string
   /// Which mode emitted this event (SCREENER = classic handoff, AI_AGENT = transfer)
   mode?: DialerMode
+  retellCallId?: string
 }
 
 export interface StatsUpdatePayload {
@@ -72,6 +73,7 @@ export interface StatsUpdatePayload {
   agents: Array<{
     id: number
     name: string
+    extension?: string
     status: AgentStatus
     dialed?: number
     humans?: number

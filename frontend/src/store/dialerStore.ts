@@ -4,6 +4,7 @@ import type { Agent, DialerMode, DialerStatus, StatsUpdatePayload } from '@/type
 interface AgentStat {
   id: number
   name: string
+  extension?: string
   status: Agent['status']
   dialed: number
   humans: number

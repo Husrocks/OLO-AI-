@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { PhoneCall, Bot, Clock, User, PhoneOff, Check, AlertCircle } from 'lucide-react'
+import { PhoneCall, Bot, Clock, User, PhoneOff, Check } from 'lucide-react'
 import { useAgentStore } from '@/store/agentStore'
 import { useDialerStore } from '@/store/dialerStore'
 import { useSocket } from '@/hooks/useSocket'

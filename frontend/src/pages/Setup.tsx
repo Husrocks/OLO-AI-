@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { RefreshCw, Users, Check, Phone } from 'lucide-react'
+import { RefreshCw, Users, Phone } from 'lucide-react'
 import { Navbar } from '@/components/Navbar'
 import { ToastContainer } from '@/components/ToastContainer'
 import { useToastStore } from '@/store/toastStore'

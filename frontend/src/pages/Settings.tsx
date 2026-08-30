@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Settings as SettingsIcon, UserPlus, Bell, SlidersHorizontal, Users, Check, Save } from 'lucide-react'
+import { Settings as SettingsIcon, UserPlus, Bell, SlidersHorizontal, Users, Save } from 'lucide-react'
 import { Navbar } from '@/components/Navbar'
 import { ToastContainer } from '@/components/ToastContainer'
 import { useToastStore } from '@/store/toastStore'
@@ -25,7 +25,6 @@ interface PlatformSettings {
 export function Settings() {
   const [agents, setAgents] = useState<Agent[]>([])
   const [settings, setSettings] = useState<PlatformSettings>({ defaultCallGapSeconds: 3, defaultTimeoutSeconds: 20, defaultOutgoingNumber: null })
-  const [loading, setLoading] = useState(true)
   const [savingSettings, setSavingSettings] = useState(false)
   const [notifyBeep, setNotifyBeep] = useState(true)
   const [notifyBrowser, setNotifyBrowser] = useState(true)
@@ -57,8 +56,6 @@ export function Settings() {
       }
     } catch (err) {
       console.error('Failed to fetch settings data', err)
-    } finally {
-      setLoading(false)
     }
   }
 

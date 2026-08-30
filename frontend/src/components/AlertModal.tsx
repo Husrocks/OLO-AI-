@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { PhoneCall, User, Clock, AlertTriangle, PhoneOff, Activity, Check } from 'lucide-react'
+import { PhoneCall, Clock, PhoneOff, Activity, Check } from 'lucide-react'
 import type { LiveHumanPayload } from '@/types'
 import { useAgentStore } from '@/store/agentStore'
 
@@ -66,7 +66,6 @@ export function AlertModal({ lead }: Props) {
 
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const callTimerRef = useRef<ReturnType<typeof setInterval> | null>(null)
-  const isUrgent = waitSeconds >= 10
 
   // Start wait timer
   useEffect(() => {

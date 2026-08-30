@@ -1,5 +1,5 @@
 import type { DialerMode } from '@/types'
-import { ShieldCheck, Bot, Sparkles } from 'lucide-react'
+import { ShieldCheck, Bot } from 'lucide-react'
 
 interface ModeSelectorProps {
   mode: DialerMode
